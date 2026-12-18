@@ -19,6 +19,16 @@ A low-latency desktop companion ("desk buddy") that automatically detects songs 
 * **Custom Instrumental Glyphs:** Detects intros and instrumental gaps (`>6.5s`) and renders custom 5×8 pixel CGRAM eighth-note icons (`♪`) on the LCD.
 * **Dual-Mode Operation:** Switch seamlessly between live Spotify auto-sync and manual `.lrc` search mode.
 
+## Parts List
+
+| Qty | Component | Notes / Specs |
+| :--- | :--- | :--- |
+| **1x** | **Arduino Mega 2560** | Any 5V Arduino (Uno/Nano) or ESP32 works by updating `COM_PORT` and I2C pins |
+| **1x** | **20x4 Character LCD with I2C Backpack** | Uses a **PCF8574** I2C expander chip (default address `0x27` or `0x3F`) so the screen only needs 4 wires instead of 16 |
+| **4x** | **Jumper Wires** | Connects `GND`, `VCC`, `SDA`, and `SCL` between the LCD backpack and Arduino |
+| **1x** | **USB Type-B Data Cable** | Connects the Arduino Mega to the PC for both 5V power and serial data |
+| **1x** | **Windows 10/11 PC** | Runs Python 3 and Spotify (or any Windows media player) |
+
 ## Hardware & Tech Stack
 * **Microcontroller:** Arduino Mega 2560 *(migrating to LOLIN ESP32-C3 Mini for V2)*
 * **Display:** 20x4 Character LCD with PCF8574 I2C Backpack (`0x27`)
