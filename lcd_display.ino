@@ -1,29 +1,26 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-LiquidCrystal_I2C lcd(0x27, 20, 4); // Use 0x3F if needed
+// Change these to (16, 2) if using a 16x2 LCD
+#define LCD_COLS 20
+#define LCD_ROWS 4
 
-// Custom 5x8 pixel eighth-note icon (♪)
+LiquidCrystal_I2C lcd(0x27, LCD_COLS, LCD_ROWS);
+// Custom Note Symbol
 byte musicNote[8] = {
-  0b00100,
-  0b00110,
-  0b00101,
-  0b00101,
-  0b00100,
-  0b11100,
-  0b11100,
-  0b00000
+  0b00100, 0b00110, 0b00101, 0b00101,
+  0b00100, 0b11100, 0b11100, 0b00000
 };
 
 void setup() {
   Serial.begin(115200);
   Serial.setTimeout(10);
   lcd.init();
-  lcd.begin(20, 4);
-  lcd.createChar(0, musicNote); // Save note icon as character 0
+  lcd.begin(LCD_COLS, LCD_ROWS);
+  lcd.createChar(0, musicNote);
   lcd.backlight();
   lcd.setCursor(0, 0);
-  lcd.print("20x4 Fast Ready!");
+  lcd.print("Lyric Display Ready!");
 }
 
 void loop() {
@@ -32,25 +29,22 @@ void loop() {
     text.replace("\r", "");
     lcd.clear();
 
-    // Show musical note icon during instrumental breaks
     if (text == "~MUSIC~") {
-      lcd.setCursor(4, 1);
+      int col = (LCD_COLS - 12) / 2;
+      int row = (LCD_ROWS > 2) ? 1 : 0;
+      lcd.setCursor(col, row);
       lcd.write(byte(0));
       lcd.print(" Music... ");
       lcd.write(byte(0));
       return;
     }
 
-    int row = 0;
-    int start = 0;
-
-    while (row < 4) {
+    int row = 0, start = 0;
+    while (row < LCD_ROWS) {
       int pipeIndex = text.indexOf('|', start);
       String line = (pipeIndex == -1) ? text.substring(start) : text.substring(start, pipeIndex);
-
       lcd.setCursor(0, row);
       lcd.print(line);
-
       if (pipeIndex == -1) break;
       start = pipeIndex + 1;
       row++;
