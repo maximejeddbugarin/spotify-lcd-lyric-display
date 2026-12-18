@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/60908684-791f-48e0-900e-3034ce7c79b7
+
 # Real-Time Spotify LCD Lyric Display
 
 A low-latency desktop companion ("desk buddy") that automatically detects songs playing on Windows/Spotify, fetches timestamped `.lrc` lyrics, and streams them over high-speed USB Serial to an I2C 20x4 character LCD.
