@@ -6,7 +6,8 @@
 #define LCD_ROWS 4
 
 LiquidCrystal_I2C lcd(0x27, LCD_COLS, LCD_ROWS);
-// Custom Note Symbol
+
+// Custom Music Note Symbol
 byte musicNote[8] = {
   0b00100, 0b00110, 0b00101, 0b00101,
   0b00100, 0b11100, 0b11100, 0b00000
