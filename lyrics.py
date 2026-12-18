@@ -1,53 +1,53 @@
-import time
-import re
-import serial
-import syncedlyrics
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 
-# CHANGE 'COM9' to your Arduino's COM port!
-arduino = serial.Serial('COM9', 9600, timeout=1)
-time.sleep(2)
+// Change these to (16, 2) if using a 16x2 LCD
+#define LCD_COLS 20
+#define LCD_ROWS 4
 
-song_query = input("Enter Song & Artist (e.g., Blinding Lights The Weeknd): ")
-print("Searching for synced lyrics...")
+LiquidCrystal_I2C lcd(0x27, LCD_COLS, LCD_ROWS);
 
-lrc_text = syncedlyrics.search(song_query)
+byte musicNote[8] = {
+  0b00100, 0b00110, 0b00101, 0b00101,
+  0b00100, 0b11100, 0b11100, 0b00000
+};
 
-if not lrc_text:
-    print("No synced lyrics found for that song!")
-    exit()
+void setup() {
+  Serial.begin(115200);
+  Serial.setTimeout(10);
+  lcd.init();
+  lcd.begin(LCD_COLS, LCD_ROWS);
+  lcd.createChar(0, musicNote);
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print("Lyric Display Ready!");
+}
 
-# Parse timestamps from the downloaded .lrc text
-lyrics = []
-pattern = re.compile(r'\[(\d+):(\d+\.\d+)\](.*)')
-for line in lrc_text.splitlines():
-    match = pattern.match(line.strip())
-    if match:
-        mins = int(match.group(1))
-        secs = float(match.group(2))
-        text = match.group(3).strip()
-        if text:
-            lyrics.append((mins * 60 + secs, text))
+void loop() {
+  if (Serial.available() > 0) {
+    String text = Serial.readStringUntil('\n');
+    text.replace("\r", "");
+    lcd.clear();
 
-lyrics.sort(key=lambda x: x[0])
+    if (text == "~MUSIC~") {
+      int col = (LCD_COLS - 12) / 2;
+      int row = (LCD_ROWS > 2) ? 1 : 0;
+      lcd.setCursor(col, row);
+      lcd.write(byte(0));
+      lcd.print(" Music... ");
+      lcd.write(byte(0));
+      return;
+    }
 
-def format_for_lcd(text):
-    # Cleanly split at a space so words don't break mid-letter across rows
-    if len(text) <= 16:
-        return text
-    split_idx = text.rfind(' ', 0, 17)
-    if split_idx == -1:
-        split_idx = 16
-    line1 = text[:split_idx].ljust(16)
-    line2 = text[split_idx:].strip()[:16]
-    return line1 + line2
-
-input("Press ENTER right when you hit Play on the song!")
-start_time = time.time()
-
-for timestamp, line in lyrics:
-    while (time.time() - start_time) < timestamp:
-        time.sleep(0.05)
-    print(f"[{timestamp:.2f}s] {line}")
-    arduino.write((format_for_lcd(line) + '\n').encode('utf-8'))
-
-print("Song finished!")
+    int row = 0, start = 0;
+    while (row < LCD_ROWS) {
+      int pipeIndex = text.indexOf('|', start);
+      String line = (pipeIndex == -1) ? text.substring(start) : text.substring(start, pipeIndex);
+      lcd.setCursor(0, row);
+      lcd.print(line);
+      if (pipeIndex == -1) break;
+      start = pipeIndex + 1;
+      row++;
+    }
+  }
+}
