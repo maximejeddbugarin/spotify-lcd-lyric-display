@@ -2,7 +2,11 @@
 
 A low-latency desktop companion ("desk buddy") that automatically detects songs playing on Windows/Spotify, fetches timestamped `.lrc` lyrics, and streams them over high-speed USB Serial to an I2C 20x4 character LCD.
 
-![Hardware Setup](setup.jpg)
+![Hardware Setup]
+<img width="2048" height="1536" alt="I2C_Module" src="https://github.com/user-attachments/assets/289f7ed4-ff36-468f-be1a-cbb2db55766d" />
+<img width="2048" height="1536" alt="GND VCC" src="https://github.com/user-attachments/assets/999a5729-999a-400f-8bcd-411dd5a7fa79" />
+<img width="2048" height="1536" alt="SDA SCL" src="https://github.com/user-attachments/assets/f8e40bf3-080d-49a4-a7bc-3e1726175149" />
+
 
 ## Features
 * **Automatic Windows/Spotify Sync:** Uses the Windows Runtime Media API (`winrt`) to read live track metadata and playback timestamps without needing third-party Spotify developer API keys.
